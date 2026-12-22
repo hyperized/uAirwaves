@@ -461,8 +461,7 @@ func TestStreamSDRReconnectCancelsDuringBackoff(t *testing.T) {
 
 	if factory.callCount() < 2 {
 		cancel()
-		<-done
-		t.Fatal("factory never attempted a re-open")
+		t.Fatalf("factory never attempted a re-open (Stream err = %v)", <-done)
 	}
 
 	cancel()

@@ -28,7 +28,7 @@ GPS_PPS       ?= 0
 GPS_SKIP      ?=
 CAPTURE_BYTES ?= 12000000  # ~5s @ 2.4 MS/s; enough for ≥1 ICAO under typical traffic
 
-.PHONY: all build build-aarch64 build-macos build-radio test lint fmt \
+.PHONY: all build build-aarch64 build-macos build-radio test test-integration test-coverage lint fmt \
         ship ship-all ship-radio radio smoke smoke-tui unbind clean \
         gps-setup gps-check
 
@@ -46,6 +46,15 @@ build-macos:
 
 test:
 	go test -race -cover ./...
+
+# The tests behind the integration tag read the real battery of the machine
+# they run on.
+test-integration:
+	go test -race -tags integration ./pkg/battery/
+
+test-coverage:
+	go test -coverprofile=coverage.out ./...
+	go tool cover -func=coverage.out
 
 lint:
 	golangci-lint run ./...

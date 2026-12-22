@@ -300,7 +300,10 @@ func TestBeastSourceConnectedDuringStream(t *testing.T) {
 	}
 
 	cancel()
-	<-done
+
+	if err := <-done; err != nil {
+		t.Errorf("Stream err = %v, want nil on cancel", err)
+	}
 
 	if got := stream.Source().Connected; got {
 		t.Error("Source().Connected = true after Stream exit, want false")
@@ -350,7 +353,10 @@ func TestWithBeastDialerNilIgnored(t *testing.T) {
 	}
 
 	cancel()
-	<-done
+
+	if err := <-done; err != nil {
+		t.Errorf("Stream err = %v, want nil on cancel", err)
+	}
 }
 
 // pipeDialer hands the test direct access to one side of a

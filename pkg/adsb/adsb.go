@@ -309,6 +309,32 @@ type Stats struct {
 	CallsignsApplied uint64
 }
 
+// New returns an ADSB stream with the supplied options. Defaults
+// to a 1-minute prune threshold and 5-second prune frequency, and
+// the production rtl2832u + demod1090 stack for the receiver and
+// demodulator.
+func New(opts ...Option) *ADSB {
+	stream := &ADSB{
+		pruneThreshold:     defaultPruneThreshold,
+		pruneFrequency:     defaultPruneFrequency,
+		cpr:                newCPRCache(),
+		icaoFilter:         icaofilter.New(),
+		receiverFactory:    defaultReceiverFactory,
+		demodulatorFactory: defaultDemodulatorFactory,
+		beastDialer:        defaultBeastDialer,
+		sdrReconnectBase:   sdrReconnectBaseDelay,
+		sdrReconnectMax:    sdrReconnectMaxDelay,
+		spawn:              defaultSpawn,
+		sweepRun:           sweep.Run,
+	}
+
+	for _, opt := range opts {
+		opt(stream)
+	}
+
+	return stream
+}
+
 // Stats returns a snapshot of the ingest counters. Safe to call
 // from any goroutine.
 func (a *ADSB) Stats() Stats {
@@ -435,32 +461,6 @@ func (a *ADSB) SetBiasTee(enable bool) error {
 
 // Option configures the ADSB stream.
 type Option func(*ADSB)
-
-// New returns an ADSB stream with the supplied options. Defaults
-// to a 1-minute prune threshold and 5-second prune frequency, and
-// the production rtl2832u + demod1090 stack for the receiver and
-// demodulator.
-func New(opts ...Option) *ADSB {
-	stream := &ADSB{
-		pruneThreshold:     defaultPruneThreshold,
-		pruneFrequency:     defaultPruneFrequency,
-		cpr:                newCPRCache(),
-		icaoFilter:         icaofilter.New(),
-		receiverFactory:    defaultReceiverFactory,
-		demodulatorFactory: defaultDemodulatorFactory,
-		beastDialer:        defaultBeastDialer,
-		sdrReconnectBase:   sdrReconnectBaseDelay,
-		sdrReconnectMax:    sdrReconnectMaxDelay,
-		spawn:              defaultSpawn,
-		sweepRun:           sweep.Run,
-	}
-
-	for _, opt := range opts {
-		opt(stream)
-	}
-
-	return stream
-}
 
 // defaultSpawn is the library default for Stream's helper goroutines:
 // a bare goroutine wrapped in a panic-recovering defer that logs the

@@ -149,8 +149,7 @@ func TestBiasTeeStreamLifecycle(t *testing.T) {
 
 	if !waitForSupported(t, stream) {
 		cancel()
-		<-done
-		t.Fatal("BiasTeeSupported never flipped true while stream alive")
+		t.Fatalf("BiasTeeSupported never flipped true while stream alive (Stream err = %v)", <-done)
 	}
 
 	exerciseMidStreamBiasTee(t, stream, rcv)
@@ -241,15 +240,17 @@ func TestBiasTeeStreamSkipsIncapableReceiver(t *testing.T) {
 	for time.Now().Before(deadline) {
 		if stream.BiasTeeSupported() {
 			cancel()
-			<-done
-			t.Fatal("BiasTeeSupported flipped true for incapable receiver, want false")
+			t.Fatalf("BiasTeeSupported flipped true for incapable receiver, want false (Stream err = %v)", <-done)
 		}
 
 		time.Sleep(time.Millisecond)
 	}
 
 	cancel()
-	<-done
+
+	if err := <-done; err != nil {
+		t.Errorf("Stream err = %v, want nil on cancel", err)
+	}
 }
 
 // TestBiasTeeStreamWrapsSetError exercises the SetBiasTee
@@ -302,7 +303,10 @@ func newRunningStream(t *testing.T, rcv *blockingBiasReceiver) *ADSB {
 
 	t.Cleanup(func() {
 		cancel()
-		<-done
+
+		if err := <-done; err != nil {
+			t.Errorf("Stream err = %v, want nil on cancel", err)
+		}
 	})
 
 	if !waitForSupported(t, stream) {
