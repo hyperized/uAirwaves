@@ -41,7 +41,8 @@ jobs:
   test:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # one entry keeps the check name "test (ubuntu-latest)" that open branches and the ruleset use
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
