@@ -30,6 +30,12 @@ linters:
           disabled: true # it conflicts with nonamedreturns
         - name: add-constant
           disabled: true
+        - name: unhandled-error
+          # These writers document that they never return an error.
+          arguments:
+            - strings.Builder.WriteString
+            - strings.Builder.WriteByte
+            - bytes.Buffer.Write
         - name: function-length
           arguments:
             - 50

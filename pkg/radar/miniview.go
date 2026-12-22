@@ -335,11 +335,7 @@ func miniScopeRange(snap airplane.Snapshot, centerLat, centerLon float64) float6
 	maxDist := nauticalMilesFromCenter(centerLat, centerLon, snap.Latitude, snap.Longitude)
 
 	for _, entry := range snap.PositionHistory {
-		if dist := nauticalMilesFromCenter(
-			centerLat, centerLon, entry.Latitude, entry.Longitude,
-		); dist > maxDist {
-			maxDist = dist
-		}
+		maxDist = max(maxDist, nauticalMilesFromCenter(centerLat, centerLon, entry.Latitude, entry.Longitude))
 	}
 
 	if maxDist <= 0 {
