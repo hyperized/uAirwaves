@@ -12,7 +12,7 @@ uAirwaves is also the top of a four-part, pure-Go SDR stack: [a USB driver](http
 
 - An RTL-SDR dongle (RTL2832U with an R820T2 or R860 tuner) and an antenna for 1090 MHz. Alternatively, a remote receiver that serves Mode-S Beast frames over TCP, or a captured IQ file to replay.
 - Linux to use the dongle directly. On macOS the USB backend is unavailable, so use a remote feed or a replay file there.
-- Go 1.26 or newer to build.
+- Go 1.27 or newer to build.
 - Optional: `gpsd` with a GPS receiver. Without it, uAirwaves works out where you are on its own (more on that below).
 
 ## Getting started
