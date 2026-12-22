@@ -260,7 +260,7 @@ func TestBiasTeeStreamSkipsIncapableReceiver(t *testing.T) {
 func TestBiasTeeStreamWrapsSetError(t *testing.T) {
 	t.Parallel()
 
-	rcv := &blockingBiasReceiver{biasFakeReceiver: biasFakeReceiver{setErr: errSyntheticBiasSet}}
+	rcv := &blockingBiasReceiver{setErr: errSyntheticBiasSet}
 	stream := newRunningStream(t, rcv)
 
 	if err := stream.SetBiasTee(true); !errors.Is(err, errSyntheticBiasSet) {
@@ -274,7 +274,7 @@ func TestBiasTeeStreamWrapsSetError(t *testing.T) {
 func TestBiasTeeStreamWrapsGetError(t *testing.T) {
 	t.Parallel()
 
-	rcv := &blockingBiasReceiver{biasFakeReceiver: biasFakeReceiver{getErr: errSyntheticBiasGet}}
+	rcv := &blockingBiasReceiver{getErr: errSyntheticBiasGet}
 	stream := newRunningStream(t, rcv)
 
 	if _, err := stream.BiasTeeEnabled(); !errors.Is(err, errSyntheticBiasGet) {
@@ -377,7 +377,7 @@ func TestBiasTeeStateReadsCacheNotController(t *testing.T) {
 func TestBiasTeeStateSeededOnInstall(t *testing.T) {
 	t.Parallel()
 
-	rcv := &blockingBiasReceiver{biasFakeReceiver: biasFakeReceiver{state: true}}
+	rcv := &blockingBiasReceiver{state: true}
 	stream := newRunningStream(t, rcv)
 
 	if supported, enabled := stream.BiasTeeState(); !supported || !enabled {
@@ -391,7 +391,7 @@ func TestBiasTeeStateSeededOnInstall(t *testing.T) {
 func TestBiasTeeStateSeedErrorDefaultsOff(t *testing.T) {
 	t.Parallel()
 
-	rcv := &blockingBiasReceiver{biasFakeReceiver: biasFakeReceiver{getErr: errSyntheticBiasGet}}
+	rcv := &blockingBiasReceiver{getErr: errSyntheticBiasGet}
 	stream := newRunningStream(t, rcv)
 
 	if supported, enabled := stream.BiasTeeState(); !supported || enabled {
@@ -431,7 +431,7 @@ func TestBiasTeeSetUpdatesCache(t *testing.T) {
 func TestBiasTeeSetFailureLeavesCache(t *testing.T) {
 	t.Parallel()
 
-	rcv := &blockingBiasReceiver{biasFakeReceiver: biasFakeReceiver{setErr: errSyntheticBiasSet}}
+	rcv := &blockingBiasReceiver{setErr: errSyntheticBiasSet}
 	stream := newRunningStream(t, rcv)
 
 	if err := stream.SetBiasTee(true); !errors.Is(err, errSyntheticBiasSet) {
